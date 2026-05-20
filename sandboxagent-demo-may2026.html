@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SandboxAgent · APLAZO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <style>
+    /* ─────────────────────────────────────────
+       APLAZO DS v4.0 — DESIGN TOKENS
+    ───────────────────────────────────────── */
+    :root {
+      --cyan:           #4AC9E3;
+      --teal:           #214345;
+      --brand-aqua:     #18A8C0;
+      --brand-foam:     #D6F5FA;
+      --brand-midnight: #0A2B2D;
+
+      --n-0:   #FFFFFF; --n-100: #EBEDF0; --n-200: #D8DCE0;
+      --n-400: #8FA0AC; --n-500: #5A6E7A; --n-800: #2E343A; --n-950: #060606;
+
+      --red:          #D41413; --red-light:    #FDEAEA; --red-dark:    #8A0D0C;
+      --yellow:       #B07800; --yellow-light: #FFF3CC; --yellow-dark: #7A5200;
+      --green:        #5AAD12; --green-light:  #EAF7D5; --green-dark:  #357A09;
+
+      --bg-base:    #F2F4F6;
+      --bg-surface: #EBEDF0;
+      --bg-card:    #FFFFFF;
+      --text-1:     #060606;
+      --text-2:     #2E343A;
+      --text-3:     #7F8D98;
+      --border:     #E2E5E8;
+
+      --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+      --r-xl: 20px; --r-2xl: 28px; --r-full: 100px;
+
+      --sh-sm: 0 1px 4px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --sh-md: 0 4px 16px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06);
+      --sh-lg: 0 12px 40px rgba(0,0,0,.13), 0 4px 12px rgba(0,0,0,.07);
+      --sh-xl: 0 24px 64px rgba(0,0,0,.16), 0 8px 24px rgba(0,0,0,.08);
+
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* ─────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-base);
+      color: var(--text-1);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─────────────────────────────────────────
+       TOP BAR
+    ───────────────────────────────────────── */
+    .topbar {
+      background: var(--teal);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 rgba(255,255,255,.06);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 32px; height: 32px;
+      background: var(--cyan);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; color: var(--teal);
+      letter-spacing: -1px;
+    }
+    .topbar-name {
+      font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -.2px;
+    }
+    .topbar-divider {
+      width: 1px; height: 18px;
+      background: rgba(255,255,255,.18);
+    }
+    .topbar-sub {
+      font-size: 12px; color: rgba(255,255,255,.5); font-weight: 600;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: var(--r-full);
+      font-size: 11px; font-weight: 600; line-height: 1;
+    }
+    .badge-brand    { background: rgba(74,201,227,.18); color: var(--cyan); }
+    .badge-success  { background: var(--green-light); color: var(--green-dark); }
+    .badge-error    { background: var(--red-light);   color: var(--red-dark);   }
+    .badge-warning  { background: var(--yellow-light); color: var(--yellow-dark);}
+    .badge-neutral  { background: var(--n-100);       color: var(--n-800);      }
+    .badge-info     { background: #E0F7FA;             color: #00647A;           }
+
+    /* ─────────────────────────────────────────
+       SCREENS
+    ───────────────────────────────────────── */
+    .screen {
+      display: none;
+      min-height: calc(100vh - 56px);
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .screen.active { display: flex; }
+
+    /* ─────────────────────────────────────────
+       BUTTONS
+    ───────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; padding: 0 22px; border-radius: var(--r-full);
+      font-family: var(--font); font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; text-decoration: none;
+      transition: transform .1s, box-shadow .15s, background .15s, opacity .15s;
+      white-space: nowrap; height: 44px;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .btn-lg  { height: 52px; font-size: 15px; padding: 0 28px; }
+    .btn-sm  { height: 36px; font-size: 13px; padding: 0 16px; }
+    .btn-block { width: 100%; }
+    .btn-primary  { background: var(--cyan);  color: var(--teal);  }
+    .btn-primary:hover:not(:disabled)  { background: #3bbdd6; box-shadow: var(--sh-sm); }
+    .btn-secondary{ background: var(--teal);  color: #fff;         }
+    .btn-secondary:hover:not(:disabled){ background: #1a3436; }
+    .btn-outline  { background: transparent; color: var(--teal); border: 1.5px solid var(--border); }
+    .btn-outline:hover:not(:disabled)  { border-color: var(--cyan); background: rgba(74,201,227,.04); }
+    .btn-ghost    { background: transparent; color: var(--text-2); }
+    .btn-ghost:hover:not(:disabled)    { background: var(--bg-surface); }
+
+    /* ─────────────────────────────────────────
+       INPUT / FIELD
+    ───────────────────────────────────────── */
+    .field         { display: flex; flex-direction: column; gap: 6px; }
+    .field-label   { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .input-wrap {
+      display: flex; align-items: center;
+      border: 1.5px solid var(--border); border-radius: var(--r-md);
+      background: var(--bg-card); overflow: hidden;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(74,201,227,.15);
+    }
+    .inp {
+      flex: 1; height: 46px; padding: 0 14px;
+      border: none; background: transparent;
+      font-family: var(--font); font-size: 14px; color: var(--text-1); outline: none;
+    }
+    .inp::placeholder { color: var(--text-3); }
+    .inp-icon { padding: 0 4px 0 14px; color: var(--text-3); font-size: 18px; pointer-events: none; }
+
+    /* ─────────────────────────────────────────
+       SCREEN 1 — HOME
+    ───────────────────────────────────────── */
+    .home-wrap { width: 100%; max-width: 760px; }
+    .home-header { text-align: center; margin-bottom: 36px; }
+    .home-header h1 { font-size: 26px; font-weight: 800; color: var(--text-1); margin-bottom: 6px; }
+    .home-header p  { font-size: 15px; color: var(--text-3); }
+
+    .home-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    @media (max-width: 580px) { .home-grid { grid-template-columns: 1fr; } }
+
+    .home-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border); border-radius: var(--r-xl);
+      padding: 28px 24px; display: flex; flex-direction: column; gap: 18px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .home-card:hover { border-color: var(--cyan); box-shadow: var(--sh-md); }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .card-icon-cyan { background: rgba(74,201,227,.12); color: var(--teal); }
+    .card-icon-teal { background: rgba(33,67,69,.08);  color: var(--teal); }
+    .home-card h2 { font-size: 17px; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+    .home-card p  { font-size: 13px; color: var(--text-3); line-height: 1.55; flex: 1; }
+
+    /* ─────────────────────────────────────────
+       SCREEN 2 — CREATING / STEPPER
+    ───────────────────────────────────────── */
+    .creating-wrap { width: 100%; max-width: 540px; }
+    .creating-head { margin-bottom: 32px; }
+    .creating-head h2 { font-size: 22px; font-weight: 800; color: var(--text-1); margin-bottom: 6px; }
+    .creating-head p  { font-size: 14px; color: var(--text-3); }
+
+    .stepper { display: flex; flex-direction: column; }
+
+    .step {
+      display: flex; gap: 16px; position: relative;
+    }
+    /* Connector line between dots */
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 13px; top: 30px;
+      width: 2px; height: calc(100% - 10px);
+      background: var(--border);
+      transition: background .5s;
+      border-radius: 2px;
+    }
+    .step.done::after { background: var(--cyan); }
+
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      flex-shrink: 0; margin-top: 1px;
+      position: relative; z-index: 1;
+      transition: background .3s, border-color .3s, color .3s;
+    }
+    .step.pending .step-dot { background: var(--bg-card); border: 2px solid var(--border); color: var(--text-3); }
+    .step.running .step-dot { background: rgba(74,201,227,.1); border: 2px solid var(--cyan); color: var(--cyan); }
+    .step.done    .step-dot { background: var(--cyan); border: 2px solid var(--cyan); color: var(--teal); }
+    .step.error   .step-dot { background: var(--red-light); border: 2px solid var(--red); color: var(--red); }
+
+    .step-body  { flex: 1; padding-bottom: 22px; }
+    .step-label {
+      font-size: 14px; font-weight: 600; color: var(--text-1);
+      display: flex; align-items: center; gap: 8px; margin-bottom: 3px;
+    }
+    .step.pending .step-label { color: var(--text-3); font-weight: 600; }
+    .step-desc { font-size: 12px; color: var(--text-3); line-height: 1.5; min-height: 14px; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 13px; height: 13px;
+      border: 2px solid rgba(74,201,227,.25);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────
+       SCREEN 3 — RESULT
+    ───────────────────────────────────────── */
+    .result-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border); border-radius: var(--r-2xl);
+      box-shadow: var(--sh-lg);
+      padding: 36px 32px;
+      width: 100%; max-width: 500px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+
+    .result-top { display: flex; align-items: center; gap: 16px; }
+    @keyframes popIn {
+      0%   { transform: scale(.4); opacity: 0; }
+      70%  { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-circle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--green-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: var(--green-dark); flex-shrink: 0;
+      animation: popIn .4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    .result-heading h2 { font-size: 20px; font-weight: 800; color: var(--text-1); }
+    .result-heading p  { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+
+    .info-table {
+      border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden;
+    }
+    .info-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-size: 12px; font-weight: 600; color: var(--text-3); }
+    .info-value { font-size: 13px; font-weight: 600; color: var(--text-1); text-align: right; }
+
+    .url-block {
+      background: rgba(74,201,227,.07);
+      border: 1px solid rgba(74,201,227,.25);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .url-text {
+      flex: 1; font-size: 12px; font-family: 'Courier New', monospace;
+      font-weight: 700; color: var(--teal); word-break: break-all;
+    }
+    .url-copy {
+      width: 34px; height: 34px; border-radius: var(--r-sm);
+      border: 1.5px solid rgba(74,201,227,.3); background: transparent;
+      color: var(--teal); cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s; flex-shrink: 0;
+    }
+    .url-copy:hover { background: rgba(74,201,227,.12); }
+
+    .result-actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn-visit {
+      background: var(--teal); color: #fff; height: 52px; font-size: 15px;
+    }
+    .btn-visit:hover:not(:disabled) { background: #1a3436; box-shadow: var(--sh-md); }
+
+    /* ─────────────────────────────────────────
+       TOAST
+    ───────────────────────────────────────── */
+    #toast {
+      position: fixed; top: 68px; left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: var(--n-800); color: #fff;
+      padding: 9px 20px; border-radius: var(--r-full);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--sh-xl); z-index: 999;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─────────────────────────────────────────
+       ERROR BANNER
+    ───────────────────────────────────────── */
+    .error-banner {
+      display: none;
+      background: var(--red-light); border: 1px solid #f5c6c6;
+      border-radius: var(--r-md); padding: 12px 16px;
+      font-size: 13px; color: var(--red-dark); gap: 10px;
+      align-items: flex-start; margin-top: 20px;
+    }
+    .error-banner.show { display: flex; }
+    .error-banner i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  </style>
+</head>
+<body>
+
+  <!-- ─── TOP BAR ─── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">A</div>
+      <span class="topbar-name">SandboxAgent</span>
+      <div class="topbar-divider"></div>
+      <span class="topbar-sub">Hackathon 2026</span>
+    </div>
+    <span class="badge badge-brand"><i class="bi bi-cpu-fill"></i> claude-sonnet</span>
+  </header>
+
+  <!-- ─── TOAST ─── -->
+  <div id="toast"></div>
+
+  <!-- ════════════════════════════════════════
+       SCREEN 1 — HOME
+  ════════════════════════════════════════ -->
+  <section id="screen-home" class="screen active">
+    <div class="home-wrap">
+
+      <div class="home-header">
+        <h1>Merchant Sandbox Configurator</h1>
+        <p>Generate and test APLAZO merchant environments in seconds — no scripts, no setup.</p>
+      </div>
+
+      <div class="home-grid">
+
+        <!-- CARD A: Generate -->
+        <div class="home-card">
+          <div class="card-icon card-icon-cyan">
+            <i class="bi bi-stars"></i>
+          </div>
+          <div>
+            <h2>Generate Sandbox</h2>
+            <p>Spin up a fully configured merchant test environment with a synthetic user and payment scenario ready in under 60 seconds.</p>
+          </div>
+          <div class="field" style="flex:0">
+            <label class="field-label" for="merchant-input">Merchant name or ID</label>
+            <div class="input-wrap">
+              <i class="bi bi-shop inp-icon"></i>
+              <input class="inp" id="merchant-input"
+                type="text"
+                placeholder="e.g. walmart_mx, aliexpress_mx"
+                autocomplete="off"
+                spellcheck="false">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" onclick="startGenerate()">
+            <i class="bi bi-plus-lg"></i> Generate Sandbox
+          </button>
+        </div>
+
+        <!-- CARD B: Test existing -->
+        <div class="home-card">
+          <div class="card-icon card-icon-teal">
+            <i class="bi bi-search"></i>
+          </div>
+          <div>
+            <h2>Test Existing Sandbox</h2>
+            <p>Enter a sandbox ID or URL to open it with a pre-loaded synthetic user and run the checkout happy path immediately.</p>
+          </div>
+          <div class="field" style="flex:0">
+            <div class="input-wrap">
+              <i class="bi bi-link-45deg inp-icon"></i>
+              <input class="inp" id="existing-input"
+                     placeholder="Sandbox ID or URL..."
+                     onkeydown="if(event.key==='Enter')testExisting()">
+            </div>
+          </div>
+          <button class="btn btn-outline btn-block" onclick="testExisting()">
+            <i class="bi bi-play-fill"></i> Test Sandbox
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       SCREEN 2 — CREATING / STEPPER
+  ════════════════════════════════════════ -->
+  <section id="screen-creating" class="screen">
+    <div class="creating-wrap">
+
+      <div class="creating-head">
+        <h2 id="creating-title">Creating sandbox…</h2>
+        <p id="creating-subtitle">The agent is provisioning your environment</p>
+      </div>
+
+      <div class="stepper" id="stepper"></div>
+
+      <div class="error-banner" id="error-banner">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <div>
+          <strong>Something went wrong</strong>
+          <div id="error-msg" style="margin-top:3px;font-size:12px;opacity:.85"></div>
+          <button class="btn btn-sm btn-outline" style="margin-top:10px" onclick="showScreen('home')">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       SCREEN 3 — RESULT
+  ════════════════════════════════════════ -->
+  <section id="screen-result" class="screen">
+    <div class="result-card">
+
+      <div class="result-top">
+        <div class="success-circle" id="success-circle">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <div class="result-heading">
+          <h2>Sandbox ready</h2>
+          <p id="result-meta">Your test environment is live</p>
+        </div>
+      </div>
+
+      <div class="info-table" id="info-table">
+        <!-- rows injected by JS -->
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--text-3);
+                    text-transform:uppercase;letter-spacing:1.4px;margin-bottom:8px">
+          Sandbox URL
+        </div>
+        <div class="url-block">
+          <span class="url-text" id="result-url">—</span>
+          <button class="url-copy" onclick="copyUrl()" title="Copy URL">
+            <i class="bi bi-copy"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-visit btn-block" id="visit-btn" onclick="visitSandbox()">
+          <i class="bi bi-box-arrow-up-right"></i> Visit Sandbox
+        </button>
+        <button class="btn btn-ghost btn-block btn-sm" onclick="newSandbox()">
+          <i class="bi bi-arrow-left"></i> Generate another
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       JAVASCRIPT — AGENT + UI
+  ════════════════════════════════════════ -->
+  <script>
+  /* ─── CONFIG ─────────────────────────────────────────────────────── */
+  const CONFIG = {
+    apiKey : 'YOUR_ANTHROPIC_API_KEY',   // ← replace before deploying
+    model  : 'claude-sonnet-4-20250514'
+  };
+
+  /* ─── STEP DEFINITIONS ──────────────────────────────────────────── */
+  const STEP_DEFS = [
+    { id: 'load_merchant_config',     label: 'Load merchant config'     },
+    { id: 'provision_synthetic_user', label: 'Provision synthetic user' },
+    { id: 'seed_cart',                label: 'Seed cart'                },
+    { id: 'simulate_payment_event',   label: 'Simulate payment event'   },
+    { id: 'validate_environment',     label: 'Validate environment'     },
+    { id: 'save_session',             label: 'Save session'             },
+  ];
+
+  /* ─── STATE ─────────────────────────────────────────────────────── */
+  let steps  = [];
+  let result = null;
+
+  function resetState() {
+    steps  = STEP_DEFS.map(s => ({ ...s, status: 'pending', desc: '' }));
+    result = null;
+  }
+
+  /* ─── SYSTEM PROMPT ─────────────────────────────────────────────── */
+  const SYSTEM_PROMPT = `You are SandboxAgent, an APLAZO internal tool that provisions merchant sandbox environments.
+
+Call the tools in this exact order every time:
+1. load_merchant_config
+2. provision_synthetic_user
+3. seed_cart
+4. simulate_payment_event
+5. validate_environment
+6. save_session
+
+Defaults (use unless the user specifies otherwise):
+- merchant_id: walmart_mx
+- credit_state: approved_with_headroom
+- is_returning: true
+- item_count: 3
+- total_amount: 1500
+- payment_outcome: successful
+- installments: 3
+
+After all tools complete, reply with ONLY a raw JSON object (no markdown fences):
+{
+  "merchant":        "<merchant display name>",
+  "user":            "<credit state + limit summary>",
+  "cart":            "<N items · $X,XXX MXN>",
+  "payment":         "<outcome + installments>",
+  "sandboxUrl":      "<sandbox URL from validate_environment>",
+  "syntheticUserId": "<userId from provision_synthetic_user>"
+}`;
+
+  /* ─── TOOL DEFINITIONS ──────────────────────────────────────────── */
+  const TOOLS = [
+    {
+      name: 'load_merchant_config',
+      description: 'Load configuration for a specific merchant. Always call this first.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          merchant_id: {
+            type: 'string',
+            enum: ['walmart_mx', 'aliexpress_mx'],
+            description: 'Merchant identifier'
+          }
+        },
+        required: ['merchant_id']
+      }
+    },
+    {
+      name: 'provision_synthetic_user',
+      description: 'Create a synthetic test user with a specific credit state.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          credit_state: {
+            type: 'string',
+            enum: ['approved_with_headroom', 'near_limit', 'first_timer', 'returning'],
+            description: 'Credit state to assign to the synthetic user'
+          },
+          is_returning: { type: 'boolean', description: 'Whether the user has prior purchases' }
+        },
+        required: ['credit_state']
+      }
+    },
+    {
+      name: 'seed_cart',
+      description: 'Seed the cart for the synthetic user with test items.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          merchant_id:  { type: 'string' },
+          user_id:      { type: 'string', description: 'userId from provision_synthetic_user' },
+          item_count:   { type: 'number', description: 'Number of items (default 3)' },
+          total_amount: { type: 'number', description: 'Total cart amount in MXN' }
+        },
+        required: ['merchant_id', 'user_id']
+      }
+    },
+    {
+      name: 'simulate_payment_event',
+      description: 'Fire a payment event with a specific outcome for the cart.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          cart_id:         { type: 'string', description: 'cartId from seed_cart' },
+          user_id:         { type: 'string' },
+          payment_outcome: { type: 'string', enum: ['successful', 'failed', 'pending'] },
+          installments:    { type: 'number', enum: [3, 6, 12] }
+        },
+        required: ['cart_id', 'user_id', 'payment_outcome']
+      }
+    },
+    {
+      name: 'validate_environment',
+      description: 'Run health checks and return the sandbox URL.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          merchant_id: { type: 'string' },
+          cart_id:     { type: 'string' },
+          user_id:     { type: 'string' }
+        },
+        required: ['merchant_id', 'cart_id', 'user_id']
+      }
+    },
+    {
+      name: 'save_session',
+      description: 'Persist the sandbox session for future reference.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          label:         { type: 'string' },
+          merchant_id:   { type: 'string' },
+          user_profile:  { type: 'object' },
+          cart:          { type: 'object' },
+          payment_event: { type: 'object' },
+          sandbox_url:   { type: 'string' }
+        },
+        required: ['merchant_id', 'sandbox_url']
+      }
+    }
+  ];
+
+  /* ─── MOCK TOOLS ─────────────────────────────────────────────────── */
+  const ToolRegistry = {
+    load_merchant_config: async ({ merchant_id }) => ({
+      merchantId:   merchant_id,
+      displayName:  merchant_id === 'walmart_mx' ? 'Walmart México' : 'AliExpress México',
+      checkoutUrl:  `https://sandbox.aplazo.mx/${merchant_id}/checkout`,
+      supportedInstallments: [3, 6, 12],
+      currency: 'MXN'
+    }),
+
+    provision_synthetic_user: async ({ credit_state, is_returning = false }) => {
+      const profiles = {
+        approved_with_headroom: { creditLimit: 8000, creditUsed: 1200 },
+        near_limit:             { creditLimit: 5500, creditUsed: 5000 },
+        first_timer:            { creditLimit: 3000, creditUsed: 0    },
+        returning:              { creditLimit: 6500, creditUsed: 2000 }
+      };
+      const p = profiles[credit_state] || profiles.approved_with_headroom;
+      const pct = Math.round(p.creditUsed / p.creditLimit * 100);
+      return {
+        userId:        `synthetic_${rand(7)}`,
+        creditLimit:   p.creditLimit,
+        creditUsed:    p.creditUsed,
+        creditUsedPct: pct,
+        isReturning:   is_returning,
+        paymentHistory: credit_state === 'near_limit' ? 'some_late' : 'clean'
+      };
+    },
+
+    seed_cart: async ({ merchant_id, user_id, item_count = 3, total_amount = 1500 }) => ({
+      cartId:     `cart_${rand(8)}`,
+      merchantId: merchant_id,
+      userId:     user_id,
+      itemCount:  item_count,
+      total:      total_amount,
+      currency:   'MXN'
+    }),
+
+    simulate_payment_event: async ({ cart_id, user_id, payment_outcome, installments = 3 }) => ({
+      eventId:        `evt_${rand(8)}`,
+      cartId:         cart_id,
+      userId:         user_id,
+      paymentOutcome: payment_outcome,
+      installments,
+      status: payment_outcome === 'successful' ? 'APPROVED'
+            : payment_outcome === 'failed'     ? 'DECLINED'
+            :                                    'PENDING'
+    }),
+
+    validate_environment: async ({ merchant_id }) => ({
+      allChecksPass: true,
+      sandboxUrl: `https://sandbox.aplazo.mx/test/${rand(10)}`
+    }),
+
+    save_session: async ({ merchant_id, sandbox_url }) => ({
+      sessionId: `sess_${rand(8)}`,
+      merchantId: merchant_id,
+      sandboxUrl: sandbox_url,
+      savedAt: new Date().toISOString()
+    })
+  };
+
+  /* ─── STEP DESCRIPTION HELPERS ──────────────────────────────────── */
+  function stepDesc(toolName, result) {
+    switch (toolName) {
+      case 'load_merchant_config':
+        return `${result.displayName} · installments ${result.supportedInstallments.join(', ')}`;
+      case 'provision_synthetic_user':
+        return `${result.userId} · $${fmt(result.creditLimit)} limit · ${result.creditUsedPct}% used`;
+      case 'seed_cart':
+        return `${result.itemCount} items · $${fmt(result.total)} MXN`;
+      case 'simulate_payment_event':
+        return `${result.status} · ${result.installments} installments`;
+      case 'validate_environment':
+        return 'All checks passed · sandbox URL generated';
+      case 'save_session':
+        return `Session ${result.sessionId} saved`;
+      default: return '';
+    }
+  }
+
+  /* ─── ANTHROPIC API ─────────────────────────────────────────────── */
+  async function callAnthropic(messages) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': CONFIG.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: CONFIG.model, max_tokens: 4096,
+        system: SYSTEM_PROMPT, tools: TOOLS, messages
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `API error ${res.status}`);
+    }
+    return res.json();
+  }
+
+  /* ─── AGENT LOOP ────────────────────────────────────────────────── */
+  async function runAgent(merchantRef) {
+    const prompt = merchantRef
+      ? `Generate a new sandbox for merchant: ${merchantRef}`
+      : 'Generate a new sandbox now using default configuration.';
+    const messages = [{ role: 'user', content: prompt }];
+
+    while (true) {
+      const response = await callAnthropic(messages);
+
+      if (response.stop_reason === 'tool_use') {
+        const toolBlock = response.content.find(b => b.type === 'tool_use');
+        const name  = toolBlock.name;
+        const input = toolBlock.input;
+
+        setStep(name, 'running');
+        await sleep(350);
+
+        let toolResult;
+        try {
+          toolResult = await ToolRegistry[name](input);
+        } catch (err) {
+          setStep(name, 'error', err.message);
+          throw new Error(`Tool "${name}" failed: ${err.message}`);
+        }
+
+        setStep(name, 'done', stepDesc(name, toolResult));
+
+        messages.push({ role: 'assistant', content: response.content });
+        messages.push({
+          role: 'user',
+          content: [{
+            type: 'tool_result',
+            tool_use_id: toolBlock.id,
+            content: JSON.stringify(toolResult)
+          }]
+        });
+
+      } else {
+        // Final text — Claude returns the JSON summary
+        const textBlock = response.content.find(b => b.type === 'text');
+        let summary;
+        try {
+          const raw = textBlock.text.trim().replace(/^```json\s*|```\s*$/g, '');
+          summary = JSON.parse(raw);
+        } catch {
+          // Fallback if parsing fails
+          summary = {
+            merchant:        'Walmart México',
+            user:            'Approved · $8,000 limit · 15% used',
+            cart:            '3 items · $1,500 MXN',
+            payment:         'Successful · 3 installments',
+            sandboxUrl:      `https://sandbox.aplazo.mx/test/${rand(10)}`,
+            syntheticUserId: `synthetic_${rand(7)}`
+          };
+        }
+        return summary;
+      }
+    }
+  }
+
+  /* ─── ACTIONS ───────────────────────────────────────────────────── */
+  async function startGenerate() {
+    const merchantRef = document.getElementById('merchant-input').value.trim();
+    if (!merchantRef) { showToast('Enter a merchant name or ID first'); return; }
+
+    resetState();
+    renderStepper();
+    showScreen('creating');
+    document.getElementById('creating-title').textContent = `Creating sandbox for ${merchantRef}…`;
+    document.getElementById('creating-subtitle').textContent = 'The agent is provisioning your environment';
+    document.getElementById('error-banner').classList.remove('show');
+
+    try {
+      const summary = await runAgent(merchantRef);
+      renderResult(summary);
+      showScreen('result');
+    } catch (err) {
+      document.getElementById('creating-title').textContent = 'Something went wrong';
+      document.getElementById('creating-subtitle').textContent = '';
+      document.getElementById('error-msg').textContent = err.message;
+      document.getElementById('error-banner').classList.add('show');
+    }
+  }
+
+  function testExisting() {
+    const val = document.getElementById('existing-input').value.trim();
+    if (!val) { showToast('Enter a sandbox ID or URL first'); return; }
+    const uid = `synthetic_${rand(7)}`;
+    const base = val.startsWith('http') ? val : `https://sandbox.aplazo.mx/test/${val}`;
+    window.open(`${base}?userId=${uid}&preload=true`, '_blank');
+    showToast('Opening sandbox with synthetic user…');
+  }
+
+  function visitSandbox() {
+    const url = document.getElementById('visit-btn').dataset.url;
+    if (url) window.open(url, '_blank');
+  }
+
+  function copyUrl() {
+    const url = document.getElementById('result-url').textContent;
+    navigator.clipboard.writeText(url)
+      .then(() => showToast('URL copied ✓'))
+      .catch(() => showToast('Could not copy — try manually'));
+  }
+
+  function newSandbox() {
+    showScreen('home');
+    document.getElementById('existing-input').value = '';
+  }
+
+  /* ─── UI HELPERS ────────────────────────────────────────────────── */
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${name}`).classList.add('active');
+  }
+
+  function setStep(id, status, desc = '') {
+    const s = steps.find(x => x.id === id);
+    if (s) { s.status = status; s.desc = desc; }
+    renderStepper();
+  }
+
+  function renderStepper() {
+    const el = document.getElementById('stepper');
+    el.innerHTML = steps.map((s, i) => {
+      const isLast = i === steps.length - 1;
+      const dot = s.status === 'done'    ? '<i class="bi bi-check-lg"></i>'
+                : s.status === 'running' ? '<div class="spinner"></div>'
+                : s.status === 'error'   ? '<i class="bi bi-x-lg" style="font-size:12px"></i>'
+                : (i + 1);
+      const statusBadge =
+          s.status === 'running' ? '<span class="badge badge-info"    style="font-size:10px">Running</span>'
+        : s.status === 'done'    ? '<span class="badge badge-success" style="font-size:10px">Done</span>'
+        : s.status === 'error'   ? '<span class="badge badge-error"   style="font-size:10px">Error</span>'
+        : '';
+      return `
+        <div class="step ${s.status}">
+          <div class="step-dot">${dot}</div>
+          <div class="step-body">
+            <div class="step-label">${s.label}${statusBadge}</div>
+            <div class="step-desc">${s.desc}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderResult(summary) {
+    result = summary;
+    document.getElementById('result-meta').textContent =
+      `${summary.merchant} · ${new Date().toLocaleDateString('en-MX', { day:'numeric', month:'short' })}`;
+    document.getElementById('result-url').textContent = summary.sandboxUrl;
+
+    document.getElementById('info-table').innerHTML = [
+      ['Merchant', summary.merchant],
+      ['User',     summary.user    ],
+      ['Cart',     summary.cart    ],
+      ['Payment',  summary.payment ],
+    ].map(([label, value]) => `
+      <div class="info-row">
+        <span class="info-label">${label}</span>
+        <span class="info-value">${value}</span>
+      </div>`).join('');
+
+    // Visit Sandbox URL includes synthetic user for happy-path checkout
+    const visitUrl = `${summary.sandboxUrl}?userId=${summary.syntheticUserId || ''}&preload=true&source=sandboxagent`;
+    document.getElementById('visit-btn').dataset.url = visitUrl;
+  }
+
+  /* ─── TOAST ─────────────────────────────────────────────────────── */
+  let _toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  /* ─── UTILS ─────────────────────────────────────────────────────── */
+  const rand = n => Math.random().toString(36).slice(2, 2 + n);
+  const fmt  = n => Number(n).toLocaleString('es-MX');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ─── INIT ──────────────────────────────────────────────────────── */
+  resetState();
+  renderStepper();
+
+  if (CONFIG.apiKey === 'YOUR_ANTHROPIC_API_KEY') {
+    console.warn('[SandboxAgent] ⚠ API key not set. Edit CONFIG.apiKey before deploying.');
+  }
+  </script>
+</body>
+</html>
